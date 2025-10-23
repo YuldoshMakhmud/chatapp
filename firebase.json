@@ -1,1 +1,43 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"chatapp-b411e","appId":"1:541342288485:android:37ac5cd6abad0fe85d948c","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"chatapp-b411e","configurations":{"android":"1:541342288485:android:37ac5cd6abad0fe85d948c","ios":"1:541342288485:ios:07fba781c16c4bd35d948c","macos":"1:541342288485:ios:07fba781c16c4bd35d948c","web":"1:541342288485:web:67fe66e7ac04168a5d948c","windows":"1:541342288485:web:af700c33a87d2fdd5d948c"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "chatapp-b411e",
+          "appId": "1:541342288485:android:37ac5cd6abad0fe85d948c",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "chatapp-b411e",
+          "configurations": {
+            "android": "1:541342288485:android:37ac5cd6abad0fe85d948c",
+            "ios": "1:541342288485:ios:07fba781c16c4bd35d948c",
+            "macos": "1:541342288485:ios:07fba781c16c4bd35d948c",
+            "web": "1:541342288485:web:67fe66e7ac04168a5d948c",
+            "windows": "1:541342288485:web:af700c33a87d2fdd5d948c"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "functions": {
+  "predeploy": []
+}
+
+    }
+  ]
+}

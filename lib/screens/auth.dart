@@ -21,13 +21,18 @@ class _AuthScreenState extends State<AuthScreen> {
   var _isLogin = true;
   var _enteredEmail = '';
   var _enteredPassword = '';
+  var _enteredUsername = '';
   var _isAuthenticating = false;
   File? _selectedImage;
 
   void _submit() async {
     final isValid = _form.currentState!.validate();
-    if (!isValid || !_isLogin && _selectedImage == null) {
-      // show error massege
+    if (!isValid || (!_isLogin && _selectedImage == null)) {
+      if (!_isLogin && _selectedImage == null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Please pick an image.')));
+      }
       return;
     }
 
@@ -39,35 +44,41 @@ class _AuthScreenState extends State<AuthScreen> {
       });
 
       if (_isLogin) {
-        // 🔐 Login bo‘limi
+        // 🔐 Login
         final userCredentials = await _firebase.signInWithEmailAndPassword(
           email: _enteredEmail,
           password: _enteredPassword,
         );
-        print('User logged in: ${userCredentials.user?.email}');
+        debugPrint('User logged in: ${userCredentials.user?.email}');
       } else {
-        // 🆕 Ro‘yxatdan o‘tish bo‘limi
+        // 🆕 Sign Up
         final userCredentials = await _firebase.createUserWithEmailAndPassword(
           email: _enteredEmail,
           password: _enteredPassword,
         );
+
+        // Firebase Storage: rasmni yuklash
         final storageRef = FirebaseStorage.instance
             .ref()
             .child('user_images')
-            .child('${userCredentials.user!.uid}.jpg');
+            .child(
+              '${userCredentials.user!.uid}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+            );
 
         await storageRef.putFile(_selectedImage!);
         final imageUrl = await storageRef.getDownloadURL();
-        FirebaseFirestore.instance
+
+        // Firestore: foydalanuvchini saqlash
+        await FirebaseFirestore.instance
             .collection('users')
             .doc(userCredentials.user!.uid)
             .set({
-              'username': 'to be done...',
+              'username': _enteredUsername,
               'email': _enteredEmail,
               'image_url': imageUrl,
             });
 
-        print('New user created: ${userCredentials.user?.email}');
+        debugPrint('New user created: ${userCredentials.user?.email}');
       }
     } on FirebaseAuthException catch (error) {
       String message = 'Authentication failed. Please try again later.';
@@ -143,6 +154,24 @@ class _AuthScreenState extends State<AuthScreen> {
                               _enteredEmail = value!;
                             },
                           ),
+                          if (!_isLogin)
+                            TextFormField(
+                              decoration: const InputDecoration(
+                                labelText: 'Username',
+                              ),
+                              enableSuggestions: false,
+                              validator: (value) {
+                                if (value == null ||
+                                    value.isEmpty ||
+                                    value.trim().length < 4) {
+                                  return 'Please enter a username at least 4 characters long.';
+                                }
+                                return null;
+                              },
+                              onSaved: (value) {
+                                _enteredUsername = value!;
+                              },
+                            ),
                           TextFormField(
                             decoration: const InputDecoration(
                               labelText: "Password",
@@ -176,6 +205,8 @@ class _AuthScreenState extends State<AuthScreen> {
                               onPressed: () {
                                 setState(() {
                                   _isLogin = !_isLogin;
+                                  _form.currentState?.reset();
+                                  _selectedImage = null;
                                 });
                               },
                               child: Text(
